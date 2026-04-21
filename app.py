@@ -72,6 +72,35 @@ def delete_workout(id):
     db.session.commit()
 
     return jsonify({"message": "Workout deleted"}), 200
+
+@app.route('/exercises', methods=['GET'])
+def get_exercises():
+    exercises = Exercise.query.all()
+
+    result = []
+    for e in exercises:
+        result.append({
+            "id": e.id,
+            "name": e.name,
+            "category": e.category,
+            "equipment_needed": e.equipment_needed
+        })
+
+    return jsonify(result), 200
+
+@app.route('/exercises/<int:id>', methods=['GET'])
+def get_exercise(id):
+    exercise = Exercise.query.get(id)
+
+    if not exercise:
+        return jsonify({"error": "Exercise not found"}), 404
+
+    return jsonify({
+        "id": exercise.id,
+        "name": exercise.name,
+        "category": exercise.category,
+        "equipment_needed": exercise.equipment_needed
+    }), 200
     
 
 if __name__ == "__main__":
