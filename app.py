@@ -122,5 +122,18 @@ def create_exercise():
         return jsonify({"error": str(e)}), 400
     
 
+@app.route('/exercises/<int:id>', methods=['DELETE'])
+def delete_exercise(id):
+    exercise = Exercise.query.get(id)
+
+    if not exercise:
+        return jsonify({"error": "Exercise not found"}), 404
+
+    db.session.delete(exercise)
+    db.session.commit()
+
+    return jsonify({"message": "Exercise deleted"}), 200
+    
+
 if __name__ == "__main__":
     app.run(debug=True)
