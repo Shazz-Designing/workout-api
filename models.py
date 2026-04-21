@@ -1,5 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import validates
+from marshmallow import Schema, fields, validates as ma_validates, ValidationError
 
 db = SQLAlchemy()
 
@@ -54,3 +55,36 @@ class WorkoutExercise(db.Model):
         if value is not None and value <= 0:
             raise ValueError(f"{key} must be positive")
         return value
+
+
+class WorkoutSchema(Schema):
+    id = fields.Int(dump_only=True)
+    date = fields.Date(required=True)
+    duration_minutes = fields.Int(required=True)
+    notes = fields.Str()
+
+    @ma_validates("duration_minutes")
+    def validate_duration(self, value):
+        if value <= 0:
+            raise ValidationError("Duration must be positive")
+
+
+class ExerciseSchema(Schema):
+    id = fields.Int(dump_only=True)
+    name = fields.Str(required=True)
+    category = fields.Str(required=True)
+    equipment_needed = fields.Bool()
+
+    @ma_validates("name")
+    def validate_name(self, value):
+        if len(value) < 2:
+            raise ValidationError("Name too short")
+
+
+class WorkoutExerciseSchema(Schema):
+    id = fields.Int(dump_only=True)
+    workout_id = fields.Int(required=True)
+    exercise_id = fields.Int(required=True)
+    reps = fields.Int()
+    sets = fields.Int()
+    duration_seconds = fields.Int()
