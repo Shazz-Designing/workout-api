@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify
 from flask_migrate import Migrate
 from models import db, Workout, Exercise, WorkoutExercise
+from datetime import datetime
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///app.db'
@@ -23,6 +24,7 @@ def get_workouts():
 
     return jsonify(result), 200
 
+
 @app.route('/workouts/<int:id>', methods=['GET'])
 def get_workout(id):
     workout = Workout.query.get(id)
@@ -36,6 +38,29 @@ def get_workout(id):
         "duration_minutes": workout.duration_minutes,
         "notes": workout.notes
     }), 200
+
+
+@app.route('/workouts', methods=['POST'])
+def create_workout():
+    data = request.get_json()
+
+    try:
+        date_obj = datetime.strptime(data['date'], "%Y-%m-%d").date()
+
+        new_workout = Workout(
+            date=date_obj,
+            duration_minutes=data['duration_minutes'],
+            notes=data.get('notes')
+        )
+
+        db.session.add(new_workout)
+        db.session.commit()
+
+        return jsonify({"message": "Workout created"}), 201
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+    
 
 if __name__ == "__main__":
     app.run(debug=True)
