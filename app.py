@@ -101,6 +101,25 @@ def get_exercise(id):
         "category": exercise.category,
         "equipment_needed": exercise.equipment_needed
     }), 200
+
+@app.route('/exercises', methods=['POST'])
+def create_exercise():
+    data = request.get_json()
+
+    try:
+        new_exercise = Exercise(
+            name=data['name'],
+            category=data['category'],
+            equipment_needed=data.get('equipment_needed', False)
+        )
+
+        db.session.add(new_exercise)
+        db.session.commit()
+
+        return jsonify({"message": "Exercise created"}), 201
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
     
 
 if __name__ == "__main__":
