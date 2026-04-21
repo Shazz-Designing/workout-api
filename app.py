@@ -60,6 +60,18 @@ def create_workout():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 400
+
+@app.route('/workouts/<int:id>', methods=['DELETE'])
+def delete_workout(id):
+    workout = Workout.query.get(id)
+
+    if not workout:
+        return jsonify({"error": "Workout not found"}), 404
+
+    db.session.delete(workout)
+    db.session.commit()
+
+    return jsonify({"message": "Workout deleted"}), 200
     
 
 if __name__ == "__main__":
